@@ -1633,7 +1633,7 @@ new MutationObserver(u).observe(pg,{childList:true});u()})();
 <script>(function(){
 // ↓↓ 上線前請填這兩個（沒填時：按鈕顯示「準備中」、留言牆顯示範例）↓↓
 var FORM_URL='https://forms.gle/gzxW9RLW3kvtxyvJ6';   // Google 表單連結（問題含「想對孩子們說的話」，可選「暱稱」）
-var SHEET_CSV='';  // 回應試算表「發佈到網路」的 CSV 連結（需有「顯示」欄，工作人員勾選才會顯示）
+var SHEET_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2S5t3UdCAzGxgqdC24ZzlIIx25ohLuhhZ2xJBSWZaB7RZOAimqJfyOYgmMAsRocpf798xY8vPquzH/pub?gid=1199432719&single=true&output=csv';  // 回應試算表「發佈到網路」的 CSV 連結（需有「顯示」欄，工作人員勾選才會顯示）
 var SAMPLE=[
  {m:'今年你們都長出好多新的樹枝，好棒！聖誕快樂！',n:'一位課輔老師'},
  {m:'謝謝你們每次都努力把作業寫完，新的一年繼續一起加油。',n:'小芳老師'},
@@ -1661,10 +1661,11 @@ function paint(list,real){
 function loadWall(){
  if(!SHEET_CSV){paint(SAMPLE,false);return}
  fetch(SHEET_CSV,{cache:'no-store'}).then(function(r){return r.text()}).then(function(tx){
-  var rows=parseCSV(tx),h=rows.shift()||[];function fi(k){return h.findIndex(function(c){return c.indexOf(k)>=0})}
+  var rows=parseCSV(tx),list,hasH=(rows[0]||[]).some(function(c){return c.indexOf('話')>=0});
+  if(hasH){var h=rows.shift()||[];function fi(k){return h.findIndex(function(c){return c.indexOf(k)>=0})}
   var im=fi('話'),inn=fi('暱稱'),is=fi('顯示');
   function ok(v){return /^(true|v|✓|是|1|顯示)$/i.test((v||'').trim())}
-  var list=rows.filter(function(r){return im>=0&&r[im]&&r[im].trim()&&(is<0?false:ok(r[is]))}).map(function(r){return {m:r[im].trim().slice(0,200),n:inn>=0?(r[inn]||'').trim().slice(0,20):''}}).reverse();
+  var list=rows.filter(function(r){return im>=0&&r[im]&&r[im].trim()&&(is<0?false:ok(r[is]))}).map(function(r){return {m:r[im].trim().slice(0,200),n:inn>=0?(r[inn]||'').trim().slice(0,20):''}}).reverse();}else{list=rows.filter(function(r){return r[0]&&r[0].trim()}).map(function(r){var id=(r[1]||'').trim();return {m:r[0].trim().slice(0,200),n:(id&&id!=='其他')?'一位'+id:''}}).reverse()}
   list.length?paint(list,true):paint(SAMPLE,false)}).catch(function(){paint(SAMPLE,false)})}
 var wb=$x('xmwbtn');if(FORM_URL){wb.href=FORM_URL;wb.target='_blank';wb.rel='noopener';wb.textContent='留一句祝福';wb.classList.remove('xm-off')}
 var g=$x('xmgift'),rv=$x('xmreveal'),ib=$x('xmibon'),ws=$x('xmwish'),cv=$x('xmfx'),x=cv.getContext('2d');
